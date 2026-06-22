@@ -462,14 +462,16 @@ int proc_scene_change(
 					}
 				}
 				if (x >= local_end_fr){			// 指定期間無音が続いた場合
-					if (local_cntsc == 0 && d_max_en[msel] > 0){	// シーンチェンジがなかったら確定
-						msel ++;
-					}
-					else if (flag_sc_hold > 0){		// シーンチェンジ確定
-						msel ++;
-					}
-					else{
-						d_max_en[msel] = 0;
+					if (msel < DEF_SCMAX-1){		// flag_sc_hold 経路で既に msel++ した場合のガード
+						if (local_cntsc == 0 && d_max_en[msel] > 0){	// シーンチェンジがなかったら確定
+							msel ++;
+						}
+						else if (flag_sc_hold > 0){		// シーンチェンジ確定
+							msel ++;
+						}
+						else{
+							d_max_en[msel] = 0;
+						}
 					}
 					local_end_fr += breakmute;	// 次のシーンチェンジ確定フレーム指定
 					local_cntsc = 0;			// 指定期間内シーンチェンジ回数

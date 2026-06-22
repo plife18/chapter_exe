@@ -612,6 +612,7 @@ int tree_search(unsigned char* current_pix,	//現フレームの輝度。8ビッ
 	}
 
 	if(pict_struct==FIELD_PICTURE){
+		ys = ddy * lx;		// 確定した最良位置 ddy で更新（未更新のまま使うと不正アドレスアクセスになる）
 		for(x=0,dx=ddx-1;x<3;x+=2,dx+=2){
 			if( search_block_x+dx<0 || search_block_x+dx+16>lx )	continue;	//検索位置が画面外に出ていたら検索をおこなわない。
 			d = dist( current_pix, &bef_pix[ys+dx], lx2, min, block_height );
