@@ -422,7 +422,11 @@ public:
     if(end >= inf.num_audio_samples){
 			return 0;
 		}
-    clip->GetAudio(buf, start, end - start, env);
+    try {
+      clip->GetAudio(buf, start, end - start, env);
+    } catch (...) {
+      return 0;
+    }
 
     return int(end - start);
   }
