@@ -237,7 +237,7 @@ int main(int argc, const char* argv[])
 //		//return -1;
 //	}
 
-	short buf[4800*2]; // 10fps以上
+	short *buf = (short*)_aligned_malloc(4800*2*sizeof(short), 64); // AVX-512対応のため64バイトアライメント
 	int n = vii.n;
 
 	// FAW check
@@ -336,6 +336,8 @@ int main(int argc, const char* argv[])
 	_aligned_free(pix1);
 	// 最終フレーム番号を出力（改造版で追加）
 	fprintf(fout, "# SCPos:%d %d\n", n-1, n-1);
+
+	_aligned_free(buf);
 
 	// ソースを解放
 	video->release();
