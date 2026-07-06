@@ -17,7 +17,16 @@
 #include <algorithm>
 #include <cstdio>
 #include <string.h>
+#include <setjmp.h>
+#include <signal.h>
 #include "input.h"
+
+#ifndef _WIN32
+static sigjmp_buf s_getaudio_jmpbuf;
+static void s_getaudio_sigsegv_handler(int) {
+    siglongjmp(s_getaudio_jmpbuf, 1);
+}
+#endif
 
 using namespace std;
 
@@ -422,11 +431,27 @@ public:
     if(end >= inf.num_audio_samples){
 			return 0;
 		}
+#ifndef _WIN32
+    struct sigaction sa_new, sa_old;
+    sa_new.sa_handler = s_getaudio_sigsegv_handler;
+    sigemptyset(&sa_new.sa_mask);
+    sa_new.sa_flags = 0;
+    sigaction(SIGSEGV, &sa_new, &sa_old);
+    if (sigsetjmp(s_getaudio_jmpbuf, 1) != 0) {
+      sigaction(SIGSEGV, &sa_old, NULL);
+      fprintf(stderr, "warning: SIGSEGV in GetAudio frame=%d, skipping\n", frame);
+      return 0;
+    }
     try {
       clip->GetAudio(buf, start, end - start, env);
     } catch (...) {
+      sigaction(SIGSEGV, &sa_old, NULL);
       return 0;
     }
+    sigaction(SIGSEGV, &sa_old, NULL);
+#else
+    clip->GetAudio(buf, start, end - start, env);
+#endif
 
     return int(end - start);
   }
